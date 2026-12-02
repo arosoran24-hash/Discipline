@@ -2867,7 +2867,7 @@ function renderGym(){
     return '<button class="fchip'+(on?' on':'')+'" data-gt="'+t+'">'+GYM_TYPES[t].label+(!s&&t===sugg?' \u2190':'')+'</button>';
   }).join('')+'</div>';
   if(!s){
-    h+='<div class="empty">Pick today\u2019s session. Next up: <b style="color:var(--txt)">'+GYM_TYPES[sugg].label+'</b> \u2014 Push \u2192 Pull \u2192 Legs \u2192 Rest, rolling. Lift 06:00\u201307:00.</div>';
+    h+='<div class="empty">Pick today\u2019s session. Next up: <b style="color:var(--txt)">'+GYM_TYPES[sugg].label+'</b> \u2014 Push \u2192 Pull \u2192 Legs \u2192 Rest, rolling. Lift at 05:30.</div>';
     return h+gymRulesCard();
   }
   if(!lift){
@@ -2930,26 +2930,31 @@ function isLiftDay(iso){
   return !!GYM_TYPES[gymNextType()].lift;
 }
 function foodPlan(iso){
-  var lift=isLiftDay(iso);
   return [
-   {k:'m1',t:'05:30',n:'Banana + water'+(lift?' + pre-workout, full scoop':'')},
-   {k:'m2',t:'07:15',n:'Skyr 450 g \u2014 half the 900 g tub \u2014 + 5 g creatine, stirred in'+(lift?' + 2 slices whole-grain bread':'')},
-   {k:'m3',t:'11:00',n:'7 eggs scrambled, 10 g butter + 1 tbsp cooking cream'},
-   {k:'m4',t:'16:00',n:'300 g chicken breast cooked, tikka-style + big salad, 1 tbsp olive oil level, lemon, \u00bd avocado'+(lift?'':' + 200 g potatoes, boiled')},
-   {k:'m5',t:'20:00',n:'Fruit salad ~250 g \u2014 apple, orange, melon, berries \u2014 + 30 g almonds (weighed)'}
+   {k:'m1',t:'05:00',n:'Banana + water'},
+   {k:'m2',t:'07:30',n:'Skyr 450 g + 5 g creatine, then 5 eggs scrambled \u2014 10 g butter + 1 tbsp cooking cream'},
+   {k:'m3',t:'11:30',n:'Uni box \u2014 chicken sandwich: 100 g tikka, 2 slices bread \u00b7 plus 1 fruit'},
+   {k:'m4',t:'15:15',n:'Main plate, before the shift \u2014 250 g chicken tikka, 300 g potatoes, big salad with olive oil and \u00bd avocado'},
+   {k:'m5',t:'19:45',n:'Fruit salad ~250 g + 30 g almonds (weighed)'}
   ];
 }
+var FOOD_DAY=[
+ {k:'brushAM',t:'05:00',n:'Brush teeth'},
+ {k:'floss',t:'20:30',n:'Floss, then brush'},
+ {k:'shutdown',t:'20:30',n:'Kitchen closed, phone down'},
+ {k:'bed',t:'21:00',n:'In bed'}
+];
 var FOOD_SUPPS=[
  'No whey. No milk.',
  'The banana is the fuel \u2014 never lift on an empty stomach.',
  'Pre-workout: full scoop with the banana. Lightheaded \u2192 half a scoop. Lightheaded at half \u2192 out, and tell the doctor at the blood draw.',
- 'Creatine 5 g \u2014 stirred into the 07:15 skyr',
+ 'Creatine 5 g \u2014 stirred into the 07:30 skyr',
  'Omega-3 ~1 g EPA+DHA daily'
 ];
 var FOOD_TARGETS=[
  '\u22482,300 kcal \u00b7 ~190 g protein \u00b7 ~140 g carbs \u00b7 ~100 g fat',
  'Maintenance ~2,650\u20132,750 \u2014 about a 400 deficit',
- 'Lift days get the bread at 07:15. Rest days get the potatoes at 16:00. Never both.',
+ 'Bread in the uni box and potatoes on the main plate, every day \u2014 lift or rest.',
  'At ~12%: food to ~2,800, same training, lean bulk'
 ];
 function foodFor(iso){
@@ -2976,10 +2981,13 @@ function renderFood(){
     return '<div class="pitem">'+esc(t)+'</div>';}).join('')+'</div>';
   h+='<div class="psec">Supplements</div><div class="pcard">'+FOOD_SUPPS.map(function(t){
     return '<div class="pitem">'+esc(t)+'</div>';}).join('')+'</div>';
+  h+='<div class="psec">Day</div><div class="pcard">'+FOOD_DAY.map(function(r){
+    return '<div class="togrow" data-ft="'+r.k+'"><span><b style="color:var(--txt)">'+r.t+'</b> \u00b7 '+esc(r.n)+'</span><span class="mealtick'+(f[r.k]?' on':'')+'">'+(f[r.k]?'\u2713':'')+'</span></div>';
+  }).join('')+'</div>';
   var cl=0,tot=0;
   Object.keys(P().food.days).sort().slice(-14).forEach(function(k){var x=P().food.days[k];if(x.clean!==null&&x.clean!==undefined){tot++;if(x.clean)cl++;}});
   if(tot)h+='<div class="psec">Clean days</div><div class="pcard"><div class="pitem">'+cl+' of the last '+tot+' reported days</div></div>';
-  h+='<div class="pitem" style="color:#6a6a72;margin-top:14px;font-size:12px">Water with every plate. Nothing fried. No rice. Two slices of whole-grain bread swap for the 200 g potatoes any day. One meal a week with friends replaces the 16:00 plate \u2014 grilled meat and salad.</div>';
+  h+='<div class="pitem" style="color:#6a6a72;margin-top:14px;font-size:12px">Water with every plate. Nothing fried. No rice. Lift at 05:30. One meal a week with friends replaces the 15:15 plate \u2014 grilled meat and salad.</div>';
   return h;
 }
 /* ---------- track ---------- */
@@ -3063,7 +3071,7 @@ function renderBody(anim){
   el.classList[anim?'add':'remove']('anim');
   if(bodyView==='gym'){
     $('#bodyTitle').textContent='Gym';
-    $('#bodySub').textContent='Push \u2192 Pull \u2192 Legs \u2192 Rest, rolling \u00b7 06:00\u201307:00. Every lift progresses \u2014 no holds.';
+    $('#bodySub').textContent='Push \u2192 Pull \u2192 Legs \u2192 Rest, rolling \u00b7 05:30. Every lift progresses \u2014 no holds.';
     el.innerHTML=renderGym();
   }else if(bodyView==='track'){
     $('#bodyTitle').textContent='Track';
@@ -3077,7 +3085,7 @@ function renderBody(anim){
 }
 $('#bodyPane').addEventListener('click',function(e){
   if(!state)return;
-  var t=e.target.closest?e.target.closest('[data-bv],[data-gt],[data-gd],[data-gdone],[data-gclear],[data-meal],[data-clean],[data-omega],[data-wl2]'):null;
+  var t=e.target.closest?e.target.closest('[data-bv],[data-gt],[data-gd],[data-gdone],[data-gclear],[data-meal],[data-clean],[data-omega],[data-ft],[data-wl2]'):null;
   if(!t)return;
   if(t.hasAttribute('data-bv')){bodyView=t.getAttribute('data-bv');renderBody(true);return;}
   if(t.hasAttribute('data-gt')){gymStart(t.getAttribute('data-gt'));renderBody(false);return;}
@@ -3107,6 +3115,7 @@ $('#bodyPane').addEventListener('click',function(e){
     touch();renderBody(false);return;
   }
   if(t.hasAttribute('data-omega')){var f4=foodFor(logicalISO());f4.omega=!f4.omega;touch();renderBody(false);return;}
+  if(t.hasAttribute('data-ft')){var f5=foodFor(logicalISO()),fk=t.getAttribute('data-ft');f5[fk]=!f5[fk];touch();renderBody(false);return;}
   if(t.hasAttribute('data-wl2')){
     var g=weeklogFor(),v=t.getAttribute('data-wl2');
     g.lifts=(g.lifts===v)?'':v;touch();renderBody(false);return;
